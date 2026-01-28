@@ -33,6 +33,7 @@ import com.mnvths.schoolclearance.R
 import com.mnvths.schoolclearance.data.ClearanceItem
 import com.mnvths.schoolclearance.data.LoggedInUser
 import com.mnvths.schoolclearance.data.StudentProfile
+import androidx.navigation.NavController
 import com.mnvths.schoolclearance.viewmodel.AuthViewModel
 import kotlinx.coroutines.launch
 
@@ -45,6 +46,7 @@ private val BackgroundGray = Color(0xFFF5F5F5)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StudentDetailScreen(
+    navController: NavController,
     student: StudentProfile,
     onSignOut: () -> Unit,
     onRefresh: () -> Unit = {},
@@ -94,6 +96,10 @@ fun StudentDetailScreen(
                 onSignOutClick = {
                     scope.launch { drawerState.close() }
                     onSignOut()
+                },
+                onPolicyClick = {
+                    scope.launch { drawerState.close() }
+                    navController.navigate("policy")
                 }
             )
         }
@@ -359,6 +365,7 @@ private fun StudentDrawerContent(
     student: StudentProfile,
     onChangePasswordClick: () -> Unit,
     onSignOutClick: () -> Unit,
+    onPolicyClick: () -> Unit,
 ) {
     ModalDrawerSheet(drawerContainerColor = Color.White) {
         Column(
@@ -398,6 +405,13 @@ private fun StudentDrawerContent(
             label = { Text("Change Password") },
             selected = false,
             onClick = onChangePasswordClick,
+            modifier = Modifier.padding(horizontal = 12.dp)
+        )
+        NavigationDrawerItem(
+            icon = { Icon(Icons.Default.Policy, null, tint = SchoolBlue) },
+            label = { Text("App Policies") },
+            selected = false,
+            onClick = onPolicyClick,
             modifier = Modifier.padding(horizontal = 12.dp)
         )
         Spacer(modifier = Modifier.weight(1f))
