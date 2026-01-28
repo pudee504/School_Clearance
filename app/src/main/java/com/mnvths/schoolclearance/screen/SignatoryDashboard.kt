@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Logout
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Policy
 import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material.icons.outlined.AccountBalance
 import androidx.compose.material.icons.outlined.Book
@@ -55,6 +56,7 @@ private val BackgroundGray = Color(0xFFF5F5F5)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SignatoryDashboard(
+    rootNavController: NavHostController,
     user: OtherUser,
     onSignOut: () -> Unit,
     authViewModel: AuthViewModel = viewModel()
@@ -102,6 +104,10 @@ fun SignatoryDashboard(
                 onReportsClick = {
                     scope.launch { drawerState.close() }
                     innerNavController.navigate("reports")
+                },
+                onPolicyClick = {
+                    scope.launch { drawerState.close() }
+                    rootNavController.navigate("policy")
                 }
             )
         }
@@ -436,6 +442,7 @@ private fun SignatoryDrawerContent(
     onChangePasswordClick: () -> Unit,
     onSignOutClick: () -> Unit,
     onReportsClick: () -> Unit,
+    onPolicyClick: () -> Unit,
 ) {
     ModalDrawerSheet(drawerContainerColor = Color.White) {
         // Custom Brand Header
@@ -488,6 +495,13 @@ private fun SignatoryDrawerContent(
             label = { Text("View Reports") },
             selected = false,
             onClick = onReportsClick,
+            modifier = Modifier.padding(horizontal = 12.dp)
+        )
+        NavigationDrawerItem(
+            icon = { Icon(Icons.Default.Policy, null, tint = SchoolBlue) },
+            label = { Text("App Policies") },
+            selected = false,
+            onClick = onPolicyClick,
             modifier = Modifier.padding(horizontal = 12.dp)
         )
 

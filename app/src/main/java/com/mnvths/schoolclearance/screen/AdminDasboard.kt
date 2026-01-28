@@ -95,6 +95,10 @@ fun AdminDashboard(
                 onReportsClick = {
                     scope.launch { drawerState.close() }
                     rootNavController.navigate("reports")
+                },
+                onPolicyClick = {
+                    scope.launch { drawerState.close() }
+                    rootNavController.navigate("policy")
                 }
             )
         }
@@ -212,6 +216,7 @@ fun AdminDrawerContent(
     onSettingsClick: () -> Unit,
     onSignOutClick: () -> Unit,
     onReportsClick: () -> Unit,
+    onPolicyClick: () -> Unit,
 ) {
     ModalDrawerSheet(
         drawerContainerColor = Color.White
@@ -267,6 +272,13 @@ fun AdminDrawerContent(
             label = { Text("Reports") },
             selected = false,
             onClick = onReportsClick,
+            modifier = Modifier.padding(horizontal = 12.dp)
+        )
+        NavigationDrawerItem(
+            icon = { Icon(Icons.Default.Policy, null, tint = SchoolBlue) },
+            label = { Text("App Policies") },
+            selected = false,
+            onClick = onPolicyClick,
             modifier = Modifier.padding(horizontal = 12.dp)
         )
 

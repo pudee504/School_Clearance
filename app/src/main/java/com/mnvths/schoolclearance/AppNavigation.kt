@@ -82,12 +82,16 @@ fun AppNavigation(
         composable("studentDetail") {
             val student = (authViewModel.loggedInUser.value as? LoggedInUser.StudentUser)?.student
             if (student != null) {
-                StudentDetailScreen(student = student, onSignOut = {
-                    authViewModel.logout()
-                    navController.navigate("login") {
-                        popUpTo(navController.graph.startDestinationId) { inclusive = true }
+                StudentDetailScreen(
+                    navController = navController,
+                    student = student,
+                    onSignOut = {
+                        authViewModel.logout()
+                        navController.navigate("login") {
+                            popUpTo(navController.graph.startDestinationId) { inclusive = true }
+                        }
                     }
-                })
+                )
             }
         }
 
@@ -95,6 +99,7 @@ fun AppNavigation(
             val user = (authViewModel.loggedInUser.value as? LoggedInUser.FacultyAdminUser)?.user
             if (user != null) {
                 SignatoryDashboard(
+                    rootNavController = navController,
                     user = user,
                     onSignOut = {
                         authViewModel.logout()
@@ -414,6 +419,10 @@ fun AppNavigation(
         }
         composable("reports") {
             ReportsScreen(navController = navController)
+        }
+
+        composable("policy") {
+            PolicyScreen(navController = navController)
         }
     }
 }
