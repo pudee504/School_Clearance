@@ -14,6 +14,7 @@ import com.mnvths.schoolclearance.data.OtherUser
 import com.mnvths.schoolclearance.data.StudentProfile
 import com.mnvths.schoolclearance.network.KtorClient
 import io.ktor.client.call.body
+import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
@@ -173,6 +174,29 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun refreshStudentProfile(studentId: String) {
+        viewModelScope.launch {
+            try {
+                // Note: Make sure the URL matches your backend route (e.g., /auth/refresh-student/...)
+                val response: HttpResponse = client.get("/auth/refresh-student/$studentId")
+
+                if (response.status.isSuccess()) {
+                    val updatedStudent = response.body<StudentProfile>()
+
+                    // Update the state so the UI recomposes immediately
+                    _loggedInUser.value = LoggedInUser.StudentUser(updatedStudent)
+
+                    // Save it to SharedPreferences so it's there next time they open the app
+                    val updatedJson = json.encodeToString(updatedStudent)
+                    sharedPreferences.edit().putString("logged_in_user", updatedJson).apply()
+
+                    Timber.i("Student profile refreshed successfully for ID: $studentId")
+                }
+            } catch (e: Exception) {
+                Timber.e(e, "Failed to refresh student profile via network")
+            }
+        }
+    }
     // changePassword function remains unchanged
     fun changePassword(
         userId: Int,

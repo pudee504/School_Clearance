@@ -6,6 +6,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -17,6 +21,7 @@ import com.mnvths.schoolclearance.data.LoggedInUser
 import com.mnvths.schoolclearance.screen.*
 import com.mnvths.schoolclearance.viewmodel.AuthViewModel
 import com.mnvths.schoolclearance.viewmodel.SettingsViewModel
+import kotlinx.coroutines.launch
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -80,14 +85,33 @@ fun AppNavigation(
         }
 
         composable("studentDetail") {
-            val student = (authViewModel.loggedInUser.value as? LoggedInUser.StudentUser)?.student
+            // 1. Get the current user from the ViewModel state
+            val loggedInUserValue = authViewModel.loggedInUser.value
+            val student = (loggedInUserValue as? LoggedInUser.StudentUser)?.student
+
+            // 2. Local state to track the pull-to-refresh animation
+            var isRefreshing by remember { mutableStateOf(false) }
+            val scope = rememberCoroutineScope()
+
             if (student != null) {
-                StudentDetailScreen(student = student, onSignOut = {
-                    authViewModel.logout()
-                    navController.navigate("login") {
-                        popUpTo(navController.graph.startDestinationId) { inclusive = true }
+                StudentDetailScreen(
+                    student = student, // This now reflects the LATEST state in the ViewModel
+                    isRefreshing = isRefreshing,
+                    onRefresh = {
+                        scope.launch {
+                            isRefreshing = true
+                            // 3. Trigger the refresh function we added to AuthViewModel
+                            authViewModel.refreshStudentProfile(student.id)
+                            isRefreshing = false
+                        }
+                    },
+                    onSignOut = {
+                        authViewModel.logout()
+                        navController.navigate("login") {
+                            popUpTo(navController.graph.startDestinationId) { inclusive = true }
+                        }
                     }
-                })
+                )
             }
         }
 
@@ -398,6 +422,7 @@ fun AppNavigation(
                 isAccountClearance = false
             )
         }
+
 
         composable(
             "curriculumManagement/{gradeLevelId}/{gradeLevelName}",

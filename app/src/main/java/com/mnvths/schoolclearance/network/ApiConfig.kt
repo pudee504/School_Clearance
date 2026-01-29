@@ -6,7 +6,7 @@ import android.os.Build
 object ApiConfig {
 
     // IMPORTANT: Replace this with your computer's actual local IP address
-    private const val REAL_DEVICE_IP = "72.61.127.166"
+    private const val REAL_DEVICE_IP = "72.62.250.104"
 
     private const val EMULATOR_IP = "10.0.2.2"
     private const val PORT = 3000
